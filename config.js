@@ -11,7 +11,7 @@
   var NAF = (window.NAF = window.NAF || {});
 
   NAF.config = {
-    APP_VERSION: '1.1.1',
+    APP_VERSION: '1.1.2',
     EXCELJS_URL: 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
     DEFAULT_LETTERHEAD: 'kop.png',
 
@@ -93,6 +93,18 @@
       { key: 'do', label: 'Delivery Order', tab: 'DO', sheet: '3 DO' },
       { key: 'bast', label: 'Berita Acara Serah Terima', tab: 'BAST', sheet: '4 BAST' },
       { key: 'kuitansi', label: 'Kuitansi', tab: 'Kuitansi', sheet: '5 KUITANSI' }
+    ],
+
+    // Pilihan cetak / PDF (disimpan per laptop). Yang pertama = bawaan.
+    PAPERS: [
+      { key: 'a4', label: 'A4 (210 × 297 mm)', w: 210, h: 297 },
+      { key: 'f4', label: 'F4 / Folio (215 × 330 mm)', w: 215, h: 330 },
+      { key: 'letter', label: 'Letter (216 × 279 mm)', w: 215.9, h: 279.4 },
+      { key: 'legal', label: 'Legal (216 × 356 mm)', w: 215.9, h: 355.6 }
+    ],
+    PRINT_FITS: [
+      { key: 'page', label: 'Muat 1 halaman' },
+      { key: 'none', label: 'Ukuran asli (100%)' }
     ],
 
     STATUS: {

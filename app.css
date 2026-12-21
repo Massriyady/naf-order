@@ -1345,6 +1345,63 @@ table.ship-ed .inp {
   transform-origin: 0 0;
   width: max-content;
 }
+/* lembar kertas digambar oleh .pv-stage; dokumen di dalamnya setinggi isinya */
+#pv-page .doc-page {
+  min-height: 0;
+}
+/* pilihan cetak: ukuran kertas & tampilan */
+.pv-opts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #faf7f3;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.pv-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.pv-opt select.inp {
+  width: auto;
+  height: 30px;
+  padding: 3px 6px;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.pv-scale {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pv-scale.shrink {
+  color: var(--brand);
+  font-weight: 600;
+}
+/* perkiraan batas halaman (mode ukuran asli) */
+.pv-break {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed #b4532a;
+  pointer-events: none;
+}
+.pv-break span {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #b4532a;
+  font-size: 10.5px;
+  font-weight: 600;
+}
 
 /* ---------- pengaturan ---------- */
 .set-grid {

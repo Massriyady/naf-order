@@ -1,6 +1,7 @@
 /*
- * NAF Order — tampilan dokumen (HTML siap cetak A4).
- * Tata letak meniru sheet Excel asli: 7 kolom A..G dengan lebar yang sama.
+ * NAF Order — tampilan dokumen (HTML siap cetak; ukuran kertas & skala diatur app.js).
+ * Tata letak meniru sheet Excel asli: 7 kolom A..G dengan lebar yang sama,
+ * kecuali tabel barang (kolom nama barang dilebarkan, harga & total 1 baris).
  */
 (function () {
   'use strict';
@@ -9,6 +10,13 @@
   // Lebar kolom A..G pada Excel asli (satuan karakter Excel)
   var COLS = [25.82, 1.63, 30.27, 27.27, 21.73, 2.73, 40.18];
   var COLS_BAST = [28.09, 1.63, 32.27, 27.27, 21.73, 2.73, 40.18];
+
+  // Tabel barang (persen): Item, Description, Qty, Price, Line Total.
+  // Kolom nama barang paling lebar (boleh turun baris); harga & total selalu 1 baris.
+  var ITEM_COLS = [26, 22, 12, 19, 21];
+  // Ringkasan Quote/Invoice: label & angka sejajar kolom Price & Line Total di atasnya;
+  // kolom D cukup untuk nama direktur (invoice) dalam 1 baris.
+  var SUM_COLS = [24, 1, 13, 22, 17.2, 1.8, 21];
 
   var HEADS = {
     quote: ['Item', 'Description', 'Qty', 'Price', 'Line Total'],
@@ -36,9 +44,6 @@
         .join('') +
       '</colgroup>'
     );
-  }
-  function itemCols(cols) {
-    return [cols[0], cols[1] + cols[2], cols[3], cols[4] + cols[5], cols[6]];
   }
 
   /* Semua nilai turunan untuk satu order (dipakai juga oleh ekspor Excel). */
@@ -142,7 +147,7 @@
   }
   function items(type, ctx) {
     var u = U();
-    var cols = itemCols(type === 'bast' ? COLS_BAST : COLS);
+    var isMoney = type === 'quote' || type === 'invoice';
     var list = type === 'do' || type === 'bast' ? ctx.shipItems : ctx.items;
     var rows = list.map(function (it, i) {
       var qty = u.fmtQty(u.parseNum(it.qty)) + (it.unit ? ' ' + it.unit : '');
@@ -150,7 +155,7 @@
       var c5;
       var c4cls = 'ctr';
       var c5cls = 'ctr';
-      if (type === 'quote' || type === 'invoice') {
+      if (isMoney) {
         c4 = money(u.parseMoney(it.price));
         c5 = money(u.lineTotal(it));
         c4cls = c5cls = 'mny';
@@ -173,7 +178,7 @@
     });
     if (!rows.length) rows.push('<tr><td colspan="5" class="ctr empty">Belum ada barang</td></tr>');
     return (
-      '<table class="d-items">' + colgroup(cols) +
+      '<table class="d-items' + (isMoney ? ' money' : '') + '">' + colgroup(ITEM_COLS) +
       '<thead><tr>' + HEADS[type].map(function (h) { return '<th>' + e(h) + '</th>'; }).join('') + '</tr></thead>' +
       '<tbody>' + rows.join('') + '</tbody></table>'
     );
@@ -202,7 +207,7 @@
       })
       .join('');
     var sum =
-      '<table class="d-sum">' + colgroup(COLS) + '<tbody>' +
+      '<table class="d-sum">' + colgroup(SUM_COLS) + '<tbody>' +
       '<tr><th class="s-note" colspan="3">NOTE:</th><td></td>' + sumRow('SUBTOTAL', money(t.subtotal)) + '</tr>' +
       '<tr><td class="box notes" colspan="3" rowspan="4">' + notes + '</td><td></td>' + sumRow('DISCOUNT', u.fmtPct(t.discPct), 'pct') + '</tr>' +
       '<tr><td></td>' + sumRow('PPN', u.fmtPct(t.ppnPct), 'pct') + '</tr>' +
@@ -243,7 +248,7 @@
     var c = ctx.company;
     var T = ctx.texts;
     var sum =
-      '<table class="d-sum">' + colgroup(COLS) + '<tbody>' +
+      '<table class="d-sum">' + colgroup(SUM_COLS) + '<tbody>' +
       '<tr><th class="s-note" colspan="3">NOTE:</th><td></td>' + sumRow('SUBTOTAL', money(t.subtotal)) + '</tr>' +
       '<tr class="tall"><td class="box bank" colspan="3" rowspan="3">' +
       '<div class="bank-t">Payment should be transferred to the account of ' + e(c.bankHolder) + '.</div>' +
@@ -393,6 +398,56 @@
     return (RENDER[type] || renderQuote)(ctx);
   }
 
+  // ---------- ukuran kertas & skala cetak ----------
+  var PX_PER_MM = 96 / 25.4;
+  var MIN_ZOOM = 0.5; // lebih kecil dari ini tidak terbaca; sisanya lanjut ke halaman berikutnya
+  var SAFE_MM = 1.5; // sisa ruang agar pembulatan printer tidak menumpahkan 1 baris ke halaman 2
+
+  function paperOf(key) {
+    var list = NAF.config.PAPERS;
+    return (
+      list.find(function (p) {
+        return p.key === key;
+      }) || list[0]
+    );
+  }
+  function pageCss(paperKey) {
+    var p = paperOf(paperKey);
+    return '@media print { @page { size: ' + p.w + 'mm ' + p.h + 'mm; margin: 0; } }';
+  }
+  /*
+   * Sesuaikan tiap .doc-page dengan kertas: lebarnya = lebar kertas; pada mode
+   * "page" (muat 1 halaman) diperkecil dengan zoom sampai tingginya muat 1 lembar.
+   * Zoom (bukan transform) dipakai supaya pemisah halaman saat cetak tetap benar.
+   * Elemen harus sedang tampil dan tidak di dalam transform saat diukur.
+   * Hasil per halaman: { z: skala, h: tinggi tampil (px), pages: perkiraan jumlah lembar }.
+   */
+  function fitPages(els, paperKey, fit) {
+    var p = paperOf(paperKey);
+    var sheet = p.h * PX_PER_MM;
+    var maxH = (p.h - SAFE_MM) * PX_PER_MM;
+    return els.map(function (el) {
+      el.style.zoom = '';
+      el.style.width = p.w + 'mm';
+      var h0 = el.getBoundingClientRect().height;
+      var z = 1;
+      var h = h0;
+      if (fit === 'page' && h0 > maxH) {
+        z = Math.max(MIN_ZOOM, Math.floor((maxH / h0) * 1000) / 1000);
+        el.style.zoom = String(z);
+        h = el.getBoundingClientRect().height;
+        if (Math.abs(h - h0) < 1) h = h0 * z; // browser lama: ukuran belum ikut zoom
+        // teks yang diperkecil bisa sedikit beda pembungkusannya: pastikan benar-benar muat
+        for (var i = 0; i < 6 && h > maxH && z > MIN_ZOOM; i++) {
+          z = Math.max(MIN_ZOOM, Math.floor(z * 0.985 * 1000) / 1000);
+          el.style.zoom = String(z);
+          h = el.getBoundingClientRect().height;
+        }
+      }
+      return { z: z, h: h, pages: Math.max(1, Math.ceil((h - 1) / sheet)) };
+    });
+  }
+
   var DOC_FILE_TITLE = { quote: 'QUOTE', invoice: 'INVOICE', do: 'DELIVERY ORDER', bast: 'BAST', kuitansi: 'KUITANSI' };
   function fileBase(type, order) {
     var u = U();
@@ -408,9 +463,14 @@
   NAF.docs = {
     COLS: COLS,
     COLS_BAST: COLS_BAST,
+    ITEM_COLS: ITEM_COLS,
     HEADS: HEADS,
+    PX_PER_MM: PX_PER_MM,
     buildCtx: buildCtx,
     render: render,
+    paperOf: paperOf,
+    pageCss: pageCss,
+    fitPages: fitPages,
     fileBase: fileBase
   };
 })();

@@ -131,9 +131,15 @@
 .d-items td.txt {
   white-space: pre-line;
 }
+/* harga & total selalu 1 baris (nama barang tetap boleh turun baris) */
 .d-items td.mny {
   padding-left: 1.6mm;
   padding-right: 1.6mm;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.d-items.money th:nth-child(n + 4) {
+  white-space: nowrap;
 }
 .d-items td.empty {
   color: #888;
@@ -402,13 +408,30 @@
   margin-top: 0.8mm;
 }
 
-/* ---------- cetak ---------- */
+/* ---------- cetak ----------
+   Ukuran kertas & skala "muat 1 halaman" dipilih di atas pratinjau.
+   app.js menulis @page { size } sesuai kertas, lalu memberi tiap halaman
+   lebar kertas dan zoom (bukan transform, agar pemisah halaman tetap benar). */
 @media screen {
   #print-root {
     display: none;
   }
+  /* diukur sebentar tanpa terlihat untuk menghitung skala */
+  #print-root.measure {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: -10000px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #print-root.measure .doc-page {
+    min-height: 0;
+    box-shadow: none;
+  }
 }
 @media print {
+  /* cadangan; ditimpa app.js sesuai pilihan kertas */
   @page {
     size: A4 portrait;
     margin: 0;
@@ -424,7 +447,7 @@
     display: block !important;
   }
   #print-root .doc-page {
-    margin: 0;
+    margin: 0 auto;
     min-height: 0;
     box-shadow: none !important;
     break-after: page;

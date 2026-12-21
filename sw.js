@@ -5,7 +5,7 @@
  * Data order TIDAK lewat sini: data diambil langsung dari Firebase (login wajib).
  * Naikkan VERSION setiap kali ada perubahan file supaya cache lama dibersihkan.
  */
-var VERSION = '1.1.1';
+var VERSION = '1.1.2';
 var CACHE = 'naf-order-' + VERSION;
 var RUNTIME = 'naf-order-runtime';
 var EXCELJS = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';

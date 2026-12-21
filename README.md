@@ -17,7 +17,7 @@ Aplikasi dibuka lewat alamat web (GitHub Pages), **wajib login admin**, dan data
 - Login admin (email + password). Hanya akun yang terdaftar sebagai admin yang bisa membuka data.
 - Data tersinkron antar-laptop secara langsung: perubahan di satu laptop langsung terlihat di laptop lain.
 - Satu order menghasilkan 5 dokumen yang saling terhubung, dengan pratinjau langsung.
-- Cetak atau simpan PDF ukuran A4 (satu dokumen, semua yang bernomor, atau kelimanya).
+- Cetak atau simpan PDF (satu dokumen, semua yang bernomor, atau kelimanya). Di atas pratinjau ada pilihan **Kertas** (A4 bawaan, F4/Folio, Letter, Legal) dan **Tampilan** (*Muat 1 halaman* bawaan: dokumen diperkecil otomatis supaya pas 1 lembar; atau *Ukuran asli 100%*). Pilihan disimpan di laptop masing-masing.
 - Ekspor **Excel 5 sheet** dengan tata letak seperti file asli (rumus jumlah, subtotal, PPN, total tetap aktif).
 - Impor file Excel PENAGIHAN lama menjadi order.
 - Nomor dokumen otomatis (format bisa diatur), peringatan bila nomor dipakai dua kali.
@@ -189,7 +189,7 @@ index.html             halaman aplikasi
 manifest.webmanifest   data aplikasi desktop (nama, ikon)
 sw.js                  cache file aplikasi (offline)
 app.css                tampilan aplikasi
-doc.css                tampilan dokumen dan cetak A4
+doc.css                tampilan dokumen dan cetak (A4/F4/Letter/Legal)
 config.js              nilai bawaan (proyek Firebase, penomoran, teks)
 firebase-config.txt    konfigurasi Firebase yang ditempel dari Firebase Console (berisi apiKey)
 util.js                perhitungan, format angka/tanggal, terbilang

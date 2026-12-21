@@ -25,6 +25,8 @@
     installPrompt: null,
     printing: false,
     prevTitle: null,
+    print: { paper: 'a4', fit: 'page' }, // pilihan cetak di laptop ini (lihat loadPrintPref)
+    pvFit: null, // hasil penyesuaian kertas untuk pratinjau
     lastBackup: null,
     lastDeleted: null,
     cloud: false, // true = login Firebase + data di server
@@ -804,6 +806,7 @@
       '</div></div>' +
       '<button type="button" class="btn sm" data-act="export-xlsx" title="Unduh 5 sheet seperti file Excel asli">' + icon('sheet') + 'Excel</button>' +
       '</div></div>' +
+      printOpts() +
       '<div class="pv-note" data-c="pv-note" hidden></div>' +
       '<div class="pv-viewport" id="pv-viewport"><div class="pv-stage" id="pv-stage"><div class="pv-page" id="pv-page"></div></div></div>' +
       '</aside>';
@@ -926,9 +929,17 @@
     var pg = $('#pv-page');
     if (!o || !pg) return;
     pg.innerHTML = NAF.docs.render(state.editor.doc, o, state.settings);
-    fitPreview();
+    layoutPreview();
     var img = pg.querySelector('img');
-    if (img && !img.complete) img.addEventListener('load', fitPreview, { once: true });
+    if (img && !img.complete) img.addEventListener('load', layoutPreview, { once: true });
+  }
+  /* Pratinjau mengikuti pilihan cetak: lembar seukuran kertas, dokumen diperkecil bila perlu. */
+  function layoutPreview() {
+    var pg = $('#pv-page');
+    if (!pg || !pg.firstElementChild) return;
+    pg.style.transform = 'none'; // ukur tanpa skala layar; fitPreview memasangnya lagi
+    state.pvFit = NAF.docs.fitPages([pg.firstElementChild], state.print.paper, state.print.fit)[0];
+    fitPreview();
   }
   var resizeObs = null;
   function setupPreviewObserver() {
@@ -947,13 +958,34 @@
     var stage = $('#pv-stage');
     var pg = $('#pv-page');
     if (!vp || !stage || !pg || !pg.firstElementChild) return;
-    var page = pg.firstElementChild;
-    var pageW = page.offsetWidth || 794;
+    var paper = NAF.docs.paperOf(state.print.paper);
+    var w = paper.w * NAF.docs.PX_PER_MM;
+    var sheet = paper.h * NAF.docs.PX_PER_MM;
+    var fit = state.pvFit || { z: 1, h: sheet, pages: 1 };
     var avail = Math.max(220, vp.clientWidth - 28);
-    var s = Math.min(1.15, avail / pageW);
+    var s = Math.min(1.15, avail / w);
+    pg.style.width = w + 'px';
     pg.style.transform = 'scale(' + s + ')';
-    stage.style.width = Math.round(pageW * s) + 'px';
-    stage.style.height = Math.round(page.offsetHeight * s) + 'px';
+    stage.style.width = Math.round(w * s) + 'px';
+    stage.style.height = Math.round(sheet * fit.pages * s) + 'px';
+    // garis perkiraan batas halaman bila dokumen lebih dari 1 lembar
+    $$('.pv-break', stage).forEach(function (b) {
+      b.remove();
+    });
+    for (var i = 1; i < fit.pages; i++) {
+      var b = document.createElement('div');
+      b.className = 'pv-break';
+      b.style.top = Math.round(sheet * i * s) + 'px';
+      b.innerHTML = '<span>± batas halaman ' + (i + 1) + '</span>';
+      stage.appendChild(b);
+    }
+    var lbl = $('[data-c="pv-scale"]');
+    if (lbl) {
+      var pct = Math.round(fit.z * 100);
+      lbl.textContent = 'Skala ' + pct + '% · ' + (fit.pages > 1 ? '± ' + fit.pages + ' halaman' : '1 halaman');
+      lbl.classList.toggle('shrink', pct < 100);
+      lbl.title = pct < 100 ? 'Diperkecil otomatis supaya muat di 1 lembar ' + paper.label + '.' : '';
+    }
   }
   function showDoc(type) {
     if (DOC_KEYS.indexOf(type) < 0) return;
@@ -1150,6 +1182,67 @@
   }
 
   // ---------- cetak ----------
+  // Pilihan kertas & tampilan disimpan per laptop (printer tiap laptop bisa beda).
+  var PRINT_KEY = 'naf-print';
+  function normPrintPref(p) {
+    p = p || {};
+    var fit = C.PRINT_FITS.some(function (f) {
+      return f.key === p.fit;
+    })
+      ? p.fit
+      : C.PRINT_FITS[0].key;
+    return { paper: NAF.docs.paperOf(p.paper).key, fit: fit };
+  }
+  function loadPrintPref() {
+    try {
+      return normPrintPref(JSON.parse(localStorage.getItem(PRINT_KEY) || '{}'));
+    } catch (e) {
+      return normPrintPref({});
+    }
+  }
+  function applyPageCss() {
+    var el = document.getElementById('page-css');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'page-css';
+      document.head.appendChild(el);
+    }
+    el.textContent = NAF.docs.pageCss(state.print.paper);
+  }
+  function setPrintPref(key, value) {
+    var p = Object.assign({}, state.print);
+    p[key] = value;
+    state.print = normPrintPref(p);
+    try {
+      localStorage.setItem(PRINT_KEY, JSON.stringify(state.print));
+    } catch (e) {
+      /* penyimpanan browser tidak tersedia: tetap berlaku sampai halaman ditutup */
+    }
+    applyPageCss();
+    layoutPreview();
+  }
+  function printOpts() {
+    var opts = function (list, cur) {
+      return list
+        .map(function (x) {
+          return '<option value="' + x.key + '"' + (x.key === cur ? ' selected' : '') + '>' + esc(x.label) + '</option>';
+        })
+        .join('');
+    };
+    return (
+      '<div class="pv-opts" role="group" aria-label="Pilihan cetak / PDF">' +
+      '<label class="pv-opt">Kertas <select class="inp" data-print="paper">' + opts(C.PAPERS, state.print.paper) + '</select></label>' +
+      '<label class="pv-opt">Tampilan <select class="inp" data-print="fit">' + opts(C.PRINT_FITS, state.print.fit) + '</select></label>' +
+      '<span class="pv-scale" data-c="pv-scale"></span>' +
+      '</div>'
+    );
+  }
+  /* Ukur & sesuaikan dokumen di #print-root dengan kertas (tidak terlihat di layar). */
+  function layoutForPrint(root) {
+    root.classList.add('measure');
+    NAF.docs.fitPages($$('.doc-page', root), state.print.paper, state.print.fit);
+    root.classList.remove('measure');
+  }
   function waitImages(root) {
     var imgs = $$('img', root);
     return Promise.all(
@@ -1174,6 +1267,7 @@
       })
       .join('');
     await waitImages(root);
+    layoutForPrint(root);
     state.prevTitle = document.title;
     document.title = NAF.docs.fileBase(types.length === 1 ? types[0] : 'all', o);
     document.body.classList.add('printing');
@@ -2331,6 +2425,10 @@
   }
   function onChange(ev) {
     var el = ev.target;
+    if (el.dataset.print) {
+      setPrintPref(el.dataset.print, el.value);
+      return;
+    }
     if (el.dataset.change === 'toggle-cost') {
       state.settings.ui.showCost = el.checked;
       saveSettingsSoon();
@@ -2468,6 +2566,8 @@
     if (access.offline) toast('Sedang offline: menampilkan data terakhir di komputer ini. Perubahan dikirim otomatis saat online.', 'warn', 8000);
   }
   async function boot() {
+    state.print = loadPrintPref();
+    applyPageCss();
     document.addEventListener('submit', onSubmit);
     document.addEventListener('click', onClick);
     document.addEventListener('input', onInput);
@@ -2480,7 +2580,9 @@
       if (state.printing) return;
       var o = currentOrder();
       if (!o) return;
-      $('#print-root').innerHTML = NAF.docs.render(state.editor.doc, o, state.settings);
+      var root = $('#print-root');
+      root.innerHTML = NAF.docs.render(state.editor.doc, o, state.settings);
+      layoutForPrint(root);
       state.prevTitle = document.title;
       document.title = NAF.docs.fileBase(state.editor.doc, o);
       document.body.classList.add('printing');
