@@ -18,3 +18,11 @@ Jangan menghapus atau menimpa file ini saat memperbarui aplikasi.
 
 ------------------- tempel di bawah garis ini -------------------
 
+const firebaseConfig = {
+  apiKey: "AIzaSyBjrLwf4EbxxBA2Ol0aFfpHMNRaYYaAUhE",
+  authDomain: "naf-order.firebaseapp.com",
+  projectId: "naf-order",
+  storageBucket: "naf-order.firebasestorage.app",
+  messagingSenderId: "142011000873",
+  appId: "1:142011000873:web:edc7c667b433fc9c3b9438"
+};
