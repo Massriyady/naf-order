@@ -1,0 +1,437 @@
+/* ==========================================================
+   NAF Order — gaya dokumen cetak (A4), meniru format Excel
+   ========================================================== */
+.doc-page {
+  --d-brand: #843c0c;
+  --d-title: #7f6000;
+  --d-zebra: #d9d9d9;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 11mm 15mm 12mm;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  font-family: Arial, "Liberation Sans", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 7.6pt;
+  line-height: 1.3;
+  text-align: left;
+  box-sizing: border-box;
+  position: relative;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.doc-page *,
+.doc-page *::before,
+.doc-page *::after {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.doc-page table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.doc-page th {
+  font-weight: 700;
+  text-align: left;
+}
+.doc-page .b {
+  font-weight: 700;
+}
+.doc-page .ctr {
+  text-align: center;
+}
+
+/* ---------- kop & judul ---------- */
+.d-kop {
+  text-align: center;
+  margin: 0 0 1.5mm;
+}
+.d-kop img {
+  display: inline-block;
+  width: 86%;
+  height: auto;
+}
+.d-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12.5pt;
+  color: var(--d-title);
+  margin: 1.5mm 0 2.4mm;
+}
+.d-title.black {
+  color: #000;
+}
+
+/* ---------- blok info ---------- */
+.d-info th,
+.d-info td {
+  padding: 0.45mm 0;
+  vertical-align: middle;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.d-info .i-l {
+  white-space: nowrap;
+}
+.d-info .i-c {
+  text-align: center;
+}
+.d-info .i-rl {
+  text-align: right;
+  padding-right: 0.6mm;
+  white-space: nowrap;
+}
+/* label panjang meluber ke kiri (seperti Excel), tidak menutupi titik dua */
+.d-info .i-rl > div {
+  display: flex;
+  justify-content: flex-end;
+}
+.d-info .i-v,
+.d-info .i-rv {
+  padding-left: 0.6mm;
+  overflow-wrap: anywhere;
+}
+.d-intro {
+  font-weight: 700;
+  margin: 4mm 0 1.2mm;
+}
+
+/* ---------- tabel barang ---------- */
+.d-items thead {
+  display: table-header-group;
+}
+.d-items th {
+  background: var(--d-brand);
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+  height: 8.6mm;
+  padding: 1mm 1.2mm;
+  border: 0.25mm solid #000;
+  font-weight: 700;
+}
+.d-items td {
+  border: 0.25mm solid #000;
+  height: 10.5mm;
+  padding: 1.2mm 1.4mm;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.d-items tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.d-items tr.z td {
+  background: var(--d-zebra);
+}
+.d-items td.txt {
+  white-space: pre-line;
+}
+.d-items td.mny {
+  padding-left: 1.6mm;
+  padding-right: 1.6mm;
+}
+.d-items td.empty {
+  color: #888;
+  font-style: italic;
+  height: 14mm;
+}
+.m {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2mm;
+}
+.m > span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- ringkasan / catatan ---------- */
+.d-sum {
+  margin-top: 1.2mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.d-sum th,
+.d-sum td {
+  padding: 0.9mm 0;
+  vertical-align: middle;
+}
+.d-sum .s-note {
+  font-weight: 700;
+  text-align: left;
+  padding-top: 1.4mm;
+}
+.d-sum .s-l {
+  font-weight: 700;
+  padding-left: 1.2mm;
+}
+.d-sum .s-c {
+  text-align: center;
+  font-weight: 700;
+}
+.d-sum .s-v {
+  font-weight: 700;
+  padding-left: 1.6mm;
+  padding-right: 1.6mm;
+}
+.d-sum .s-v.pct {
+  text-align: right;
+}
+.d-sum .box {
+  border: 0.5mm solid #000;
+  vertical-align: top;
+  padding: 1mm 1.4mm;
+}
+.d-sum .box.notes {
+  padding: 1mm 0.8mm;
+  font-size: 0.93em;
+}
+.d-sum .box.notes div {
+  padding: 0.55mm 0;
+}
+.d-sum .box.bank {
+  text-align: center;
+  vertical-align: middle;
+}
+.bank-t {
+  font-weight: 700;
+}
+.bank-n {
+  font-weight: 700;
+  font-size: 8.8pt;
+  margin-top: 2mm;
+}
+.d-sum tr.tall > * {
+  height: 9mm;
+}
+.d-sum tr.pad td {
+  height: 4mm;
+}
+.d-sum .box.info {
+  vertical-align: middle;
+}
+.d-sum .box.info .kv {
+  padding: 1.1mm 0;
+}
+.d-sum .stamp-note {
+  font-family: Calibri, Carlito, Arial, sans-serif;
+  font-size: 6.6pt;
+  text-align: center;
+}
+.d-sum tr.sig-gap td {
+  height: 9mm;
+}
+.dotline {
+  width: 72%;
+  margin: 0 auto;
+  border-bottom: 0.35mm dotted #000;
+  height: 1mm;
+}
+.sig-name {
+  margin-top: 0.8mm;
+  font-weight: 700;
+}
+.d-sum.bast tr.gap td {
+  height: 6mm;
+}
+.d-sum.bast tr.sig-gap td {
+  height: 15mm;
+  vertical-align: top;
+}
+.materai-cell {
+  text-align: left;
+}
+.materai {
+  display: inline-block;
+  font-size: 5pt;
+  margin: 3mm 0 0 18%;
+}
+
+/* ---------- penutup ---------- */
+.d-foot {
+  text-align: center;
+  margin-top: 4mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.d-foot > div {
+  padding: 0.35mm 0;
+}
+.d-foot .sm {
+  font-size: 6.3pt;
+}
+.d-foot .gap-t {
+  margin-top: 2.2mm;
+}
+.d-foot.gap-t2 {
+  margin-top: 6mm;
+}
+.cust-sign {
+  width: 27%;
+  margin: 2mm 0 0 auto;
+  text-align: left;
+}
+.cust-sign-space {
+  height: 13mm;
+}
+
+/* ---------- KUITANSI ---------- */
+.doc-page.d-kw {
+  min-height: 160mm;
+  font-size: 8.1pt;
+}
+.d-kop.kw img {
+  width: 52%;
+}
+.kw-head {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  align-items: end;
+  margin: 2mm 0 4mm;
+}
+.kw-no {
+  display: flex;
+  align-items: baseline;
+  gap: 7mm;
+  padding-left: 1mm;
+}
+.kw-no b {
+  font-size: 11.7pt;
+  text-decoration: underline;
+}
+.kw-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 11.7pt;
+  text-decoration: underline;
+  color: var(--d-brand);
+}
+.kw-row {
+  display: grid;
+  grid-template-columns: 24% 2% 1fr;
+  align-items: end;
+  margin-bottom: 2.4mm;
+}
+.kw-l {
+  padding-left: 1mm;
+  padding-bottom: 0.8mm;
+}
+.kw-c {
+  text-align: center;
+  padding-bottom: 0.8mm;
+}
+.kw-v {
+  border-bottom: 0.25mm solid #000;
+  padding: 0.8mm 0.8mm;
+  min-height: 6mm;
+  overflow-wrap: anywhere;
+}
+.kw-v.strong {
+  font-weight: 700;
+}
+.kw-v.words {
+  background: #c0c0c0;
+  min-height: 11mm;
+  display: flex;
+  align-items: center;
+}
+.kw-row:has(> .words) {
+  align-items: center;
+}
+.kw-row:has(> .words) > .kw-l,
+.kw-row:has(> .words) > .kw-c {
+  padding-bottom: 0;
+}
+/* "Untuk pembayaran": baris pertama setelah titik dua, baris berikutnya selebar halaman */
+.kw-pay {
+  margin-top: 1mm;
+}
+.kw-pay .kw-row {
+  margin-bottom: 0;
+}
+.kw-line {
+  font-size: 7.3pt;
+  min-height: 6.6mm;
+  padding: 1.8mm 0.8mm 0.8mm;
+  border-bottom: 0.25mm solid #000;
+  overflow-wrap: anywhere;
+}
+.kw-line.full {
+  padding-left: 1mm;
+}
+.kw-bottom {
+  display: grid;
+  grid-template-columns: 38% 22% 40%;
+  align-items: center;
+  margin-top: 7mm;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.kw-amt {
+  display: flex;
+  align-items: baseline;
+  gap: 9mm;
+  padding-left: 1mm;
+  font-size: 11.2pt;
+  font-weight: 700;
+}
+.kw-materai {
+  font-size: 5pt;
+  text-align: center;
+}
+.kw-sign {
+  text-align: center;
+}
+.kw-date {
+  margin-bottom: 1mm;
+}
+.kw-sign-space {
+  height: 14mm;
+}
+.kw-name {
+  display: flex;
+  justify-content: center;
+  gap: 9mm;
+}
+.kw-pos {
+  margin-top: 0.8mm;
+}
+
+/* ---------- cetak ---------- */
+@media screen {
+  #print-root {
+    display: none;
+  }
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body.printing > *:not(#print-root) {
+    display: none !important;
+  }
+  body.printing #print-root {
+    display: block !important;
+  }
+  #print-root .doc-page {
+    margin: 0;
+    min-height: 0;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  #print-root .doc-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

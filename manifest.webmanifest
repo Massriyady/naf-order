@@ -1,0 +1,33 @@
+{
+  "name": "NAF Order — CV NAF TRINERGI GROUP",
+  "short_name": "NAF Order",
+  "description": "Pembuat dokumen order: Quotation, Invoice, Delivery Order, BAST, dan Kuitansi.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "id",
+  "dir": "ltr",
+  "background_color": "#f6f2ed",
+  "theme_color": "#6b3410",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Order baru",
+      "short_name": "Order baru",
+      "url": "./#/order/new",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Pengaturan",
+      "url": "./#/settings",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
