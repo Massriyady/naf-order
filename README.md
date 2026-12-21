@@ -42,6 +42,18 @@ Aplikasi dibuka lewat alamat web (GitHub Pages), **wajib login admin**, dan data
 - Status sinkron tampil di kiri bawah: *Tersinkron dengan server*, *Menyinkronkan…*, atau *Offline*.
 - Hindari mengedit **order yang sama** di dua laptop pada saat bersamaan: simpanan terakhir yang dipakai.
 
+## Mengaktifkan login (sekali saja)
+
+Login aktif setelah konfigurasi Firebase ditempel di file `firebase-config.txt`:
+
+1. Buka Firebase Console → proyek **NAF Order** → **Project settings** (ikon roda gigi) → bagian **Your apps** →
+   aplikasi web **NAF Order Web** → klik ikon **salin** pada kotak kode konfigurasi.
+2. Di GitHub, buka file `firebase-config.txt` → ikon pensil (**Edit**) → klik di baris kosong paling bawah → **Ctrl+V**.
+3. Klik **Commit changes…** → **Commit changes**. Setelah 1–2 menit, alamat aplikasi menampilkan halaman login.
+
+Aplikasi hanya mengambil nilai konfigurasi dari file itu. Teks lain diabaikan, dan salah tempel tidak membuat aplikasi
+rusak: paling-paling login belum aktif, dengan pesan di halaman utama.
+
 ## Pertama kali dipakai
 
 1. Buka alamat aplikasi, login dengan akun admin.
@@ -70,8 +82,10 @@ Lewat Firebase Console (bila aplikasi tidak bisa dibuka sama sekali):
 
 ## Keamanan
 
-- Konfigurasi web Firebase di `config.js` (termasuk `apiKey`) **memang dipasang di aplikasi** dan boleh
+- Konfigurasi web Firebase (termasuk `apiKey`, di `firebase-config.txt`) **memang dipasang di aplikasi** dan boleh
   terlihat publik. Yang menjaga data adalah login dan **Aturan Firestore** di bawah ini.
+- Saat menyimpan `firebase-config.txt`, GitHub bisa menampilkan peringatan *secret detected* (Google API Key), dan Google
+  bisa mengirim email tentang API key yang terlihat publik. Untuk konfigurasi web Firebase hal ini wajar.
 - Repository ini publik: kode, `kop.png`, dan logo bisa dilihat siapa pun. **Data order dan pengaturan tidak
   ada di repository**, hanya di Firestore dan hanya bisa dibaca admin.
 - Pendaftaran akun baru di Firebase tidak bisa dimatikan pada paket gratis (perlu upgrade ke Identity Platform),
@@ -117,9 +131,10 @@ Batas paket gratis (per hari: 50.000 baca, 20.000 tulis; penyimpanan 1 GB) jauh 
 3. Buka **Settings → Pages**: *Source* **Deploy from a branch**, *Branch* **main**, folder **/ (root)**, lalu **Save**.
 4. Tunggu 1–2 menit. Alamat aplikasi tampil di halaman yang sama, misalnya `https://nama-akun.github.io/naf-order/`.
 5. Tambahkan domain `nama-akun.github.io` di Firebase Console → Authentication → Settings → **Authorized domains**.
+6. Tempel konfigurasi Firebase di `firebase-config.txt` (lihat **Mengaktifkan login**).
 
-Jika `apiKey` di `config.js` dikosongkan, aplikasi berjalan **tanpa login** dan data hanya tersimpan di browser
-(mode lokal). Halaman utama menampilkan peringatan bila ini terjadi di alamat web.
+Selama `firebase-config.txt` belum berisi konfigurasi Firebase, aplikasi berjalan **tanpa login** dan data hanya
+tersimpan di browser (mode lokal). Halaman utama menampilkan peringatan bila ini terjadi di alamat web.
 
 ## Memasang sebagai aplikasi desktop
 
@@ -163,6 +178,7 @@ Setelah itu pustaka tersimpan di komputer.
 
 1. Unggah file yang berubah ke repository (menimpa file lama).
 2. Naikkan angka `VERSION` di `sw.js` dan `APP_VERSION` di `config.js` agar cache lama dibersihkan.
+3. **Jangan menimpa `firebase-config.txt`**: versi di file ZIP belum berisi konfigurasi Firebase.
 
 Saat online, aplikasi selalu memuat versi terbaru dari GitHub Pages.
 
@@ -174,7 +190,8 @@ manifest.webmanifest   data aplikasi desktop (nama, ikon)
 sw.js                  cache file aplikasi (offline)
 app.css                tampilan aplikasi
 doc.css                tampilan dokumen dan cetak A4
-config.js              konfigurasi Firebase dan nilai bawaan (penomoran, teks)
+config.js              nilai bawaan (proyek Firebase, penomoran, teks)
+firebase-config.txt    konfigurasi Firebase yang ditempel dari Firebase Console (berisi apiKey)
 util.js                perhitungan, format angka/tanggal, terbilang
 store.js               penyimpanan lokal (mode tanpa login) dan backup
 cloud.js               login admin dan data di Firebase

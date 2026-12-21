@@ -1,0 +1,20 @@
+NAF Order - konfigurasi Firebase
+================================
+
+Cara mengisi (cukup sekali):
+1. Buka Firebase Console, proyek "NAF Order", menu Project settings (ikon roda gigi).
+2. Di bagian "Your apps" (Aplikasi Anda), pilih aplikasi web "NAF Order Web",
+   lalu klik ikon salin pada kotak kode konfigurasi.
+3. Kembali ke sini, klik di baris kosong paling bawah, tekan Ctrl+V,
+   lalu klik "Commit changes".
+
+Boleh menempel seluruh kode dari Firebase apa adanya. Aplikasi hanya mengambil
+nilai yang diperlukan, jadi teks lain di file ini tidak mengganggu.
+
+Isi file ini memang boleh terlihat publik: konfigurasi web Firebase selalu ikut
+terpasang di aplikasi. Data tetap hanya bisa dibuka admin yang login.
+
+Jangan menghapus atau menimpa file ini saat memperbarui aplikasi.
+
+------------------- tempel di bawah garis ini -------------------
+

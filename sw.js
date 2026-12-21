@@ -5,7 +5,7 @@
  * Data order TIDAK lewat sini: data diambil langsung dari Firebase (login wajib).
  * Naikkan VERSION setiap kali ada perubahan file supaya cache lama dibersihkan.
  */
-var VERSION = '1.1.0';
+var VERSION = '1.1.1';
 var CACHE = 'naf-order-' + VERSION;
 var RUNTIME = 'naf-order-runtime';
 var EXCELJS = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -37,11 +37,18 @@ self.addEventListener('install', function (event) {
     caches
       .open(CACHE)
       .then(function (cache) {
-        return cache.addAll(
-          SHELL.map(function (u) {
-            return new Request(u, { cache: 'reload' });
-          })
-        );
+        return cache
+          .addAll(
+            SHELL.map(function (u) {
+              return new Request(u, { cache: 'reload' });
+            })
+          )
+          .then(function () {
+            // Konfigurasi Firebase (firebase-config.txt) ikut disimpan bila ada; tidak wajib.
+            return cache.add(new Request('firebase-config.txt', { cache: 'reload' })).catch(function () {
+              return null;
+            });
+          });
       })
       .then(function () {
         // Pustaka Excel ikut disimpan bila internet tersedia (tidak wajib).

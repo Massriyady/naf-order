@@ -339,9 +339,14 @@
     var f = C.FIREBASE || {};
     if (state.cloud || !f.projectId || f.apiKey) return '';
     if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return '';
+    var t = NAF.firebaseTxt || {};
+    var why =
+      t.found && !t.valid
+        ? 'apiKey di file <code>firebase-config.txt</code> tidak dikenali. Salin ulang konfigurasi dari Firebase Console, lalu tempel lagi.'
+        : 'Konfigurasi Firebase belum ditempel di file <code>firebase-config.txt</code> di GitHub.';
     return (
       '<div class="banner warn-strong">' + icon('lock') +
-      '<div><b>Login admin belum aktif.</b> Konfigurasi Firebase (apiKey) belum diisi di <code>config.js</code>, jadi data di halaman ini hanya tersimpan di browser ini dan tidak tersinkron.</div></div>'
+      '<div><b>Login admin belum aktif.</b> ' + why + ' Sampai saat itu, data di halaman ini hanya tersimpan di browser ini dan tidak tersinkron.</div></div>'
     );
   }
   function yearsList() {
@@ -2489,6 +2494,11 @@
       flushSave();
     });
     setupPWA();
+    try {
+      await NAF.configReady; // konfigurasi Firebase dari firebase-config.txt
+    } catch (e) {
+      /* tetap lanjut dengan nilai di config.js */
+    }
     if (NAF.cloud && NAF.cloud.enabled()) await bootCloud();
     else await bootLocal();
   }

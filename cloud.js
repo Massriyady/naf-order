@@ -114,6 +114,7 @@
       timeout: 'Server tidak merespons. Periksa koneksi internet.'
     };
     if (map[code]) return map[code];
+    if (/api-key/.test(code)) return 'Konfigurasi Firebase (apiKey) tidak valid. Salin ulang konfigurasi dari Firebase Console ke file firebase-config.txt.';
     var m = (e && e.message) || String(e || 'Terjadi kesalahan.');
     return m.replace(/^Firebase:\s*/, '').replace(/\s*\(auth\/[^)]+\)\.?$/, '');
   }

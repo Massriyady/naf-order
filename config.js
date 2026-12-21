@@ -11,7 +11,7 @@
   var NAF = (window.NAF = window.NAF || {});
 
   NAF.config = {
-    APP_VERSION: '1.1.0',
+    APP_VERSION: '1.1.1',
     EXCELJS_URL: 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
     DEFAULT_LETTERHEAD: 'kop.png',
 
@@ -20,8 +20,9 @@
      * Konfigurasi web Firebase memang dirancang untuk dipasang di aplikasi
      * (bukan rahasia). Keamanan data dijaga oleh login dan Aturan Firestore:
      * hanya akun yang terdaftar di koleksi "admins" yang bisa membaca/mengubah data.
-     * Jika apiKey dikosongkan, aplikasi berjalan tanpa login dan data hanya
-     * tersimpan di browser (mode lokal).
+     * apiKey TIDAK diisi di sini, melainkan ditempel di file firebase-config.txt
+     * (lihat bawah). Selama apiKey belum ada, aplikasi berjalan tanpa login dan
+     * data hanya tersimpan di browser (mode lokal).
      */
     FIREBASE: {
       apiKey: '',
@@ -104,4 +105,72 @@
       cancelled: { label: 'Batal', tone: 'danger' }
     }
   };
+
+  /*
+   * Konfigurasi Firebase dari file firebase-config.txt.
+   * Cukup salin kode konfigurasi dari Firebase Console lalu tempel ke file itu,
+   * tanpa mengedit kode. File dibaca sebagai teks biasa: hanya nilai konfigurasi
+   * yang diambil, teks lain diabaikan, dan salah tempel tidak membuat aplikasi
+   * gagal dibuka (paling-paling login belum aktif).
+   */
+  var FB_KEYS = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+  var API_KEY_RE = /^AIza[0-9A-Za-z_\-]{35}$/;
+
+  NAF.parseFirebaseConfig = function (text) {
+    var out = {};
+    var found = false;
+    text = String(text || '');
+    FB_KEYS.forEach(function (k) {
+      var m = new RegExp('["\']?\\b' + k + '["\']?\\s*[:=]\\s*["\'`]([^"\'`\\s]+)["\'`]').exec(text);
+      if (m) out[k] = m[1];
+    });
+    if (out.apiKey) found = true;
+    else {
+      var bare = /AIza[0-9A-Za-z_\-]{30,}/.exec(text);
+      if (bare) {
+        out.apiKey = bare[0];
+        found = true;
+      }
+    }
+    var valid = !!out.apiKey && API_KEY_RE.test(out.apiKey);
+    if (!valid) out = {};
+    return { config: out, found: found, valid: valid };
+  };
+
+  // Status file (dipakai untuk pesan di halaman utama).
+  NAF.firebaseTxt = { loaded: false, found: false, valid: false };
+
+  // Aplikasi menunggu janji ini sebelum memilih mode login atau mode lokal.
+  NAF.configReady = new Promise(function (resolve) {
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      resolve();
+    }
+    setTimeout(finish, 6000); // jangan menahan aplikasi terlalu lama
+    if (!window.fetch) {
+      finish();
+      return;
+    }
+    fetch('firebase-config.txt', { cache: 'no-cache' })
+      .then(function (res) {
+        return res.ok ? res.text() : '';
+      })
+      .then(function (text) {
+        if (done) return;
+        var r = NAF.parseFirebaseConfig(text);
+        NAF.firebaseTxt = { loaded: true, found: r.found, valid: r.valid };
+        if (r.valid) {
+          var f = NAF.config.FIREBASE;
+          FB_KEYS.forEach(function (k) {
+            if (r.config[k]) f[k] = r.config[k];
+          });
+        }
+      })
+      .catch(function () {
+        /* offline dan belum tersimpan: tetap memakai nilai di atas */
+      })
+      .then(finish);
+  });
 })();
